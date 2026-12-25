@@ -1,63 +1,26 @@
-# StayFinder 🏡
+# StayFinder
 
-StayFinder est une application web de réservation de biens immobiliers, conçue pour offrir à la fois une expérience fluide pour le visiteur et un back-office complet pour l’administrateur.  
+**Laravel · Eloquent · Blade · Livewire · Filament**
 
----
+StayFinder accompagne le voyageur de la recherche d’un logement à l’annulation d’une réservation. Un espace Filament permet de tenir le catalogue à jour.
 
-## ✨ Fonctionnalités principales
+[Routes web](routes/web.php) · [Gestion des réservations](app/Http/Controllers/BookingController.php) · [Panneau Filament](app/Providers/Filament/AdminPanelProvider.php)
 
-- **Exploration de biens**  
-  Affichage d’une grille responsive de cartes de propriétés (image, titre, description courte, prix à la nuit).  
+## Du catalogue à la réservation
 
-- **Réservation**  
-  Formulaire de réservation intégré à la page, avec validation des dates.  
+1. Le visiteur consulte un logement et son tarif à la nuit.
+2. Le groupe de routes `auth` encadre la création, la consultation et l’annulation des réservations.
+3. Chaque réservation relie un utilisateur, un logement et deux dates. La relation `bookings()` permet de retrouver les séjours d’un utilisateur.
 
-- **Mes Réservations**  
-  Espace utilisateur pour consulter, accéder au détail et annuler ses réservations.  
+## Identité et session
 
-- **Administration des biens**  
-  CRUD complet des propriétés (titre, description, prix, image) via un panel Filament sécurisé.  
+[LoginRequest](app/Http/Requests/Auth/LoginRequest.php) contrôle la fréquence des tentatives et transmet l’adresse e-mail, le mot de passe et le choix de mémorisation à `Auth::attempt`. Le [modèle User](app/Models/User.php) applique le cast `hashed` au mot de passe.
 
----
+Après connexion, le [contrôleur de session](app/Http/Controllers/Auth/AuthenticatedSessionController.php) régénère l’identifiant de session. Les requêtes suivantes utilisent le cookie de session. À la déconnexion, le contrôleur invalide la session et renouvelle le jeton CSRF.
 
-## 🚀 Architecture et composants
+Le [fournisseur de services](app/Providers/AppServiceProvider.php) définit la règle `viewFilament` à partir de `is_admin`. Le panneau configure son propre middleware d’authentification.
 
-### Modèles (Eloquent)
-
-- **Property**  
-  Définit un bien avec :  
-  - `name`, `description`, `price_per_night`, `image`  
-  - Mass-assignment autorisé via `$fillable`  
-  - Casting du prix en `float`  
-
-- **Booking**  
-  Représente une réservation :  
-  - `user_id`, `property_id`, `start_date`, `end_date`  
-  - Relations `user()` et `property()`  
-  - Conversion des dates en objets Carbon via `$casts`  
-
-- **User**  
-  Utilisateur Breeze + booléen `is_admin` pour l’accès admin.  
-  Relation `bookings()` pour retrouver ses réservations.  
-
-### Routes & Contrôleurs
-
-- **Front public**  
-  - `/` → `PropertyController@index` (liste)  
-  - `/properties/{property}` → `PropertyController@show` (détail)  
-
-- **Réservation (auth)**  
-  - `GET  /properties/{property}/bookings/create` → formulaire (`BookingController@create`)  
-  - `POST /properties/{property}/bookings`       → enregistrement (`BookingController@store`)  
-
-- **Mes Réservations (auth)**  
-  - `GET    /bookings`           → liste (`BookingController@index`)  
-  - `DELETE /bookings/{booking}` → annulation (`BookingController@destroy`)  
-
-- **Admin (auth + is_admin)**  
-  Filament se charge des routes `/admin/...` pour la gestion des biens.  
-
-### Vues & Composants Blade
+## Interface
 
 - **Layout principal**  
   Header fixe, navigation adaptative (visiteur/utilisateur/admin), contenu central, footer épuré.  
@@ -70,34 +33,8 @@ StayFinder est une application web de réservation de biens immobiliers, conçue
 
 - **Pages de réservation**  
   - `bookings/create.blade.php` : injection du composant Livewire `<livewire:booking-manager>`.  
-  - `bookings/index.blade.php` : affichage des réservations de l’utilisateur.  
+  - `bookings/index.blade.php` : affichage des réservations de l’utilisateur.
 
-### Back-office Filament
+## Auteur
 
-- **Resource Property**  
-  - Formulaire : champs `name`, `description`, `price_per_night`, upload d’`image`.  
-  - Table : colonnes vignettes, nom, tarif.  
-- **Sécurité**  
-  Gate `viewFilament` (utilisateur `is_admin`), guard `web` de Breeze.  
-
-### Interactivité Livewire
-
-- **Composant `BookingManager`**  
-  - Propriétés : `$property`, `$start_date`, `$end_date`  
-  - Validation en temps réel, soumission AJAX, redirection vers “Mes Réservations”.  
-
----
-
-## 📤 Livrables
-
-- Code source complet (controllers, models, vues, composants, resources Filament, composant Livewire)  
-- UI fonctionnelle pour visiteur, utilisateur et admin  
-
----
-
-## 📧 Auteur
-
-**Amine Barradouane**  
-amine.barradouane@gmail.com  
-
-
+Amine Barradouane
