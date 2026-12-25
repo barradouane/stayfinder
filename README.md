@@ -6,7 +6,20 @@ StayFinder accompagne le voyageur de la recherche d’un logement à l’annulat
 
 [Routes web](routes/web.php) · [Gestion des réservations](app/Http/Controllers/BookingController.php) · [Panneau Filament](app/Providers/Filament/AdminPanelProvider.php)
 
-## Du catalogue à la réservation
+## Parcours de réservation
+
+```mermaid
+flowchart TD
+    A["Catalogue public"] --> B["Fiche du logement"]
+    B --> C{"Session active ?"}
+    C -->|Non| D["Connexion"]
+    D --> E["Choix des dates"]
+    C -->|Oui| E
+    E --> F["Validation et enregistrement"]
+    F --> G["Mes réservations"]
+```
+
+## Accès aux réservations
 
 1. Le visiteur consulte un logement et son tarif à la nuit.
 2. Le groupe de routes `auth` encadre la création, la consultation et l’annulation des réservations.
@@ -20,20 +33,15 @@ Après connexion, le [contrôleur de session](app/Http/Controllers/Auth/Authenti
 
 Le [fournisseur de services](app/Providers/AppServiceProvider.php) définit la règle `viewFilament` à partir de `is_admin`. Le panneau configure son propre middleware d’authentification.
 
-## Interface
+## Retrouver une fonctionnalité
 
-- **Layout principal**  
-  Header fixe, navigation adaptative (visiteur/utilisateur/admin), contenu central, footer épuré.  
+| Action | Point d’entrée |
+| --- | --- |
+| Afficher le tarif et la photo | [Carte du logement](resources/views/components/property-card.blade.php) |
+| Vérifier les dates du séjour | [BookingManager](app/Http/Livewire/BookingManager.php) |
+| Consulter les séjours | [Liste des réservations](resources/views/bookings/index.blade.php) |
 
-- **Composant `<x-button>`**  
-  Générique, prend en charge `<a>` ou `<button>`, props `href`, `color`, `type`.  
-
-- **Composant `<x-property-card>`**  
-  Carte de bien : image, titre, description tronquée, prix, bouton “Réserver”.  
-
-- **Pages de réservation**  
-  - `bookings/create.blade.php` : injection du composant Livewire `<livewire:booking-manager>`.  
-  - `bookings/index.blade.php` : affichage des réservations de l’utilisateur.
+Le composant Livewire accepte une arrivée à partir du jour courant. Il exige un départ strictement postérieur à l’arrivée.
 
 ## Auteur
 
